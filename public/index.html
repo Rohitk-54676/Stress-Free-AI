@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StressFree AI — Student Wellness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ░░ PARTICLE CANVAS ░░ -->
+<canvas id="particles"></canvas>
+
+<!-- ░░ CURSOR GLOW ░░ -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ░░ SIDEBAR NAV ░░ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-orb"></div>
+    <span>StressFree<em>AI</em></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-link active" data-section="home"><span class="nav-icon">🏠</span><span class="nav-text">Home</span></a></li>
+    <li><a href="#" class="nav-link" data-section="assessment"><span class="nav-icon">📋</span><span class="nav-text">Assessment</span></a></li>
+    <li><a href="#" class="nav-link" data-section="mood"><span class="nav-icon">😊</span><span class="nav-text">Mood Tracker</span></a></li>
+    <li><a href="#" class="nav-link" data-section="schedule"><span class="nav-icon">📅</span><span class="nav-text">Study Schedule</span></a></li>
+    <li><a href="#" class="nav-link" data-section="breathe"><span class="nav-icon">🌬️</span><span class="nav-text">Breathe & Meditate</span></a></li>
+    <li><a href="#" class="nav-link" data-section="tips"><span class="nav-icon">💡</span><span class="nav-text">Wellness Tips</span></a></li>
+    <li><a href="#" class="nav-link" data-section="analytics"><span class="nav-icon">📊</span><span class="nav-text">Analytics</span></a></li>
+    <li><a href="#" class="nav-link" data-section="forum"><span class="nav-icon">💬</span><span class="nav-text">Peer Support</span></a></li>
+    <li><a href="#" class="nav-link" data-section="emergency"><span class="nav-icon">🆘</span><span class="nav-text">Emergency Help</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="stress-badge" id="sidebar-stress">
+      <span class="stress-dot"></span>
+      <span id="stress-level-text">No data yet</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ░░ MOBILE TOPBAR ░░ -->
+<div class="topbar">
+  <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="topbar-logo">StressFree<em>AI</em></div>
+</div>
+
+<!-- ░░ MAIN CONTENT ░░ -->
+<div class="main" id="main">
+
+  <!-- ══════════════════════════════════════
+       SECTION: HOME
+  ══════════════════════════════════════ -->
+  <section class="section active" id="section-home">
+
+    <div class="hero-area">
+      <div class="hero-3d-card">
+        <div class="hero-inner">
+          <div class="hero-badge">✦ AI-Powered Wellness</div>
+          <h1 class="hero-title">Your mind matters.<br/><em>Let's heal together.</em></h1>
+          <p class="hero-sub">Describe what you're going through. Our AI will give you structured, practical guidance — not generic advice.</p>
+          <div class="ai-input-box">
+            <textarea id="home-input" placeholder="Tell me what's stressing you out today... e.g., 'I have three exams this week and I can't sleep'" rows="4"></textarea>
+            <button class="btn-primary" id="home-submit" onclick="submitHomeQuery()">
+              <span id="home-btn-text">Get AI Guidance</span>
+              <span class="btn-spinner hidden" id="home-spinner"></span>
+            </button>
+          </div>
+          <div id="home-response" class="ai-response-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="quick-stats">
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">😌</div>
+          <div class="stat-val" id="stat-avg-mood">—</div>
+          <div class="stat-label">Avg Mood</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-val" id="stat-tasks">0</div>
+          <div class="stat-label">Tasks Due</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🧘</div>
+          <div class="stat-val" id="stat-sessions">0</div>
+          <div class="stat-label">Breathe Sessions</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: ASSESSMENT
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-assessment">
+    <div class="section-header">
+      <h2 class="section-title">Stress Assessment</h2>
+      <p class="section-sub">Answer 10 questions to understand your current stress level</p>
+    </div>
+
+    <div class="quiz-container" id="quiz-container">
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-fill" style="width:0%"></div></div>
+        <span id="quiz-counter">Question 1 of 10</span>
+      </div>
+      <div class="quiz-card glass-card" id="quiz-card">
+        <div class="quiz-question" id="quiz-question">Loading...</div>
+        <div class="quiz-options" id="quiz-options"></div>
+      </div>
+    </div>
+
+    <div class="quiz-result hidden" id="quiz-result">
+      <div class="result-orb-wrap">
+        <div class="result-orb" id="result-orb">
+          <div class="orb-score" id="orb-score">0</div>
+          <div class="orb-label">/ 50</div>
+        </div>
+      </div>
+      <div class="result-level-badge" id="result-level-badge">Low Stress</div>
+      <div class="result-ai-response glass-card" id="result-ai-text">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+      <button class="btn-secondary" onclick="restartQuiz()">Retake Assessment</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: MOOD TRACKER
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-mood">
+    <div class="section-header">
+      <h2 class="section-title">Daily Mood Tracker</h2>
+      <p class="section-sub">Log how you feel every day. Small data, big insights.</p>
+    </div>
+
+    <div class="mood-panel">
+      <div class="mood-selector glass-card">
+        <div class="mood-title">How are you feeling right now?</div>
+        <div class="mood-emojis" id="mood-emojis">
+          <button class="mood-emoji-btn" data-val="1" title="Terrible">😭</button>
+          <button class="mood-emoji-btn" data-val="2" title="Very Sad">😢</button>
+          <button class="mood-emoji-btn" data-val="3" title="Sad">😔</button>
+          <button class="mood-emoji-btn" data-val="4" title="Low">😕</button>
+          <button class="mood-emoji-btn" data-val="5" title="Okay">😐</button>
+          <button class="mood-emoji-btn" data-val="6" title="Fine">🙂</button>
+          <button class="mood-emoji-btn" data-val="7" title="Good">😊</button>
+          <button class="mood-emoji-btn" data-val="8" title="Happy">😄</button>
+          <button class="mood-emoji-btn" data-val="9" title="Great">🤩</button>
+          <button class="mood-emoji-btn" data-val="10" title="Amazing">🥳</button>
+        </div>
+        <div class="mood-value-display" id="mood-value-display">Select your mood ↑</div>
+        <input type="text" class="mood-note-input" id="mood-note" placeholder="Optional: What's on your mind today?"/>
+        <button class="btn-primary" onclick="logMood()">Log Mood</button>
+      </div>
+
+      <div class="mood-history glass-card">
+        <div class="mood-title">Recent Entries</div>
+        <div class="mood-chart" id="mood-chart"></div>
+        <div class="mood-list" id="mood-list">
+          <div class="empty-state">No mood logs yet. Start today! 🌟</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: STUDY SCHEDULE
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-schedule">
+    <div class="section-header">
+      <h2 class="section-title">Study Schedule & Reminders</h2>
+      <p class="section-sub">Plan your tasks. Get notified when the time comes.</p>
+    </div>
+
+    <div class="schedule-panel">
+      <div class="task-add glass-card">
+        <div class="mood-title">Add New Task</div>
+        <input class="text-input" id="task-name" placeholder="Task name (e.g., Revise Physics Chapter 3)"/>
+        <input class="text-input" type="date" id="task-date"/>
+        <input class="text-input" type="time" id="task-time"/>
+        <select class="text-input" id="task-priority">
+          <option value="high">🔴 High Priority</option>
+          <option value="medium" selected>🟡 Medium Priority</option>
+          <option value="low">🟢 Low Priority</option>
+        </select>
+        <button class="btn-primary" onclick="addTask()">Add Task</button>
+      </div>
+
+      <div class="task-list-wrap glass-card">
+        <div class="mood-title">Your Tasks</div>
+        <div class="task-filters">
+          <button class="filter-btn active" onclick="filterTasks('all', this)">All</button>
+          <button class="filter-btn" onclick="filterTasks('high', this)">🔴 High</button>
+          <button class="filter-btn" onclick="filterTasks('medium', this)">🟡 Medium</button>
+          <button class="filter-btn" onclick="filterTasks('low', this)">🟢 Low</button>
+        </div>
+        <div id="task-list" class="task-list">
+          <div class="empty-state">No tasks yet. Add one to get started! 📝</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: BREATHE & MEDITATE
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-breathe">
+    <div class="section-header">
+      <h2 class="section-title">Breathe & Meditate</h2>
+      <p class="section-sub">Interactive breathing exercises and guided meditation</p>
+    </div>
+
+    <div class="breathe-tabs">
+      <button class="btab active" onclick="switchBTab('box')">Box Breathing</button>
+      <button class="btab" onclick="switchBTab('478')">4-7-8 Technique</button>
+      <button class="btab" onclick="switchBTab('meditation')">Meditation</button>
+    </div>
+
+    <!-- Box Breathing -->
+    <div class="btab-content active" id="btab-box">
+      <div class="breathe-center">
+        <div class="breathe-3d-ring" id="breathe-ring">
+          <div class="breathe-ring-inner">
+            <div class="breathe-text" id="breathe-text">Ready</div>
+            <div class="breathe-sub" id="breathe-sub">4 seconds each phase</div>
+          </div>
+        </div>
+        <div class="breathe-phase-bar">
+          <div class="phase active" id="phase-in">Inhale</div>
+          <div class="phase" id="phase-hold1">Hold</div>
+          <div class="phase" id="phase-out">Exhale</div>
+          <div class="phase" id="phase-hold2">Hold</div>
+        </div>
+        <div class="breathe-controls">
+          <button class="btn-primary" id="breathe-btn" onclick="toggleBreathing()">Start Session</button>
+          <div class="breathe-count">Session: <strong id="breathe-cycles">0</strong> cycles</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-7-8 -->
+    <div class="btab-content" id="btab-478">
+      <div class="breathe-center">
+        <div class="technique-card glass-card">
+          <div class="technique-title">4-7-8 Breathing Technique</div>
+          <div class="technique-steps">
+            <div class="tstep"><span class="tstep-num">4s</span><span class="tstep-label">Inhale through your nose</span></div>
+            <div class="tstep"><span class="tstep-num">7s</span><span class="tstep-label">Hold your breath</span></div>
+            <div class="tstep"><span class="tstep-num">8s</span><span class="tstep-label">Exhale through your mouth</span></div>
+          </div>
+          <div class="breathe-3d-ring small" id="breathe-ring-478">
+            <div class="breathe-ring-inner">
+              <div class="breathe-text" id="breathe-text-478">Ready</div>
+              <div class="breathe-sub" id="breathe-counter-478"></div>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-478" onclick="toggle478()">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meditation -->
+    <div class="btab-content" id="btab-meditation">
+      <div class="meditation-grid">
+        <div class="meditation-card glass-card" onclick="startMeditation(this, '5 Minutes — Quick Reset', 300)">
+          <div class="med-icon">🌿</div>
+          <div class="med-title">5-Min Quick Reset</div>
+          <div class="med-desc">Perfect between study sessions. Clear your mind fast.</div>
+          <div class="med-duration">5 min</div>
+        </div>
+        <div class="meditation-card glass-card" onclick="startMeditation(this, '10 Minutes — Deep Focus', 600)">
+          <div class="med-icon">🧘</div>
+          <div class="med-title">10-Min Deep Focus</div>
+          <div class="med-desc">Calm anxiety and build concentration before exams.</div>
+          <div class="med-duration">10 min</div>
+        </div>
+        <div class="meditation-card glass-card" onclick="startMeditation(this, '15 Minutes — Sleep Prep', 900)">
+          <div class="med-icon">🌙</div>
+          <div class="med-title">15-Min Sleep Prep</div>
+          <div class="med-desc">Wind down and prepare your body for restful sleep.</div>
+          <div class="med-duration">15 min</div>
+        </div>
+        <div class="meditation-card glass-card" onclick="startMeditation(this, '3 Minutes — Stress Burst', 180)">
+          <div class="med-icon">⚡</div>
+          <div class="med-title">3-Min Stress Burst</div>
+          <div class="med-desc">Emergency calm. Do this when you feel overwhelmed.</div>
+          <div class="med-duration">3 min</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meditation Timer Overlay -->
+    <div class="med-overlay hidden" id="med-overlay">
+      <div class="med-overlay-inner">
+        <div class="med-timer-ring">
+          <svg viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="90" class="timer-track"/>
+            <circle cx="100" cy="100" r="90" class="timer-fill" id="timer-circle"/>
+          </svg>
+          <div class="med-timer-text">
+            <div id="med-overlay-title">Meditation</div>
+            <div id="med-timer-display">00:00</div>
+          </div>
+        </div>
+        <div class="med-instruction" id="med-instruction">Breathe in... breathe out...</div>
+        <button class="btn-secondary" onclick="stopMeditation()">End Session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: WELLNESS TIPS
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-tips">
+    <div class="section-header">
+      <h2 class="section-title">Wellness Tips</h2>
+      <p class="section-sub">Evidence-based strategies for exam stress, sleep, and time management</p>
+    </div>
+
+    <div class="tips-tabs">
+      <button class="ttab active" onclick="switchTTab('exam')">📚 Exam Stress</button>
+      <button class="ttab" onclick="switchTTab('sleep')">😴 Better Sleep</button>
+      <button class="ttab" onclick="switchTTab('time')">⏰ Time Management</button>
+    </div>
+
+    <div class="ttab-content active" id="ttab-exam">
+      <div class="tips-grid">
+        <div class="tip-card glass-card"><div class="tip-num">01</div><div class="tip-body"><strong>The Pomodoro Method</strong><p>Study 25 minutes, break 5 minutes. Repeat 4 times, then take a 20-minute break. Your brain retains more in focused bursts.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">02</div><div class="tip-body"><strong>Active Recall Over Re-Reading</strong><p>Close your book and try to recall what you just studied. This is scientifically proven to retain information 3x better than highlighting.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">03</div><div class="tip-body"><strong>The Night Before Rule</strong><p>Stop studying 2 hours before bed. Light review is fine, but intense cramming raises cortisol and impairs memory consolidation during sleep.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">04</div><div class="tip-body"><strong>Exam Anxiety: 5-4-3-2-1 Grounding</strong><p>Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste. Pulls your mind from panic to the present moment.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">05</div><div class="tip-body"><strong>Teach It to Learn It</strong><p>Explain the topic to an imaginary student (or a friend). The gaps in your explanation reveal exactly what you need to study more.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">06</div><div class="tip-body"><strong>Don't Skip Breakfast on Exam Day</strong><p>Glucose is your brain's fuel. Eat something with protein + complex carbs. Avoid sugar spikes — they cause energy crashes mid-exam.</p></div></div>
+      </div>
+    </div>
+
+    <div class="ttab-content" id="ttab-sleep">
+      <div class="tips-grid">
+        <div class="tip-card glass-card"><div class="tip-num">01</div><div class="tip-body"><strong>Consistent Sleep Schedule</strong><p>Go to bed and wake up at the same time every day — even weekends. Your circadian rhythm thrives on consistency.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">02</div><div class="tip-body"><strong>No Screens 1 Hour Before Bed</strong><p>Blue light suppresses melatonin by up to 50%. Use Night Mode, blue-light glasses, or — better — just put the phone away.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">03</div><div class="tip-body"><strong>The 20-Minute Rule</strong><p>If you can't sleep after 20 minutes, get up. Do something calm in low light. Only return to bed when sleepy. Lying awake trains anxiety.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">04</div><div class="tip-body"><strong>Cool Room = Better Sleep</strong><p>Your body temperature drops to initiate sleep. A room temperature of 18–20°C (65–68°F) significantly improves sleep quality.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">05</div><div class="tip-body"><strong>Journaling Before Bed</strong><p>Write down tomorrow's to-do list and 3 things you're grateful for. This offloads anxious thoughts from your brain, making it easier to fall asleep.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">06</div><div class="tip-body"><strong>Avoid Caffeine After 2pm</strong><p>Caffeine has a half-life of 5–6 hours. That evening chai may still be 50% active in your bloodstream at midnight.</p></div></div>
+      </div>
+    </div>
+
+    <div class="ttab-content" id="ttab-time">
+      <div class="tips-grid">
+        <div class="tip-card glass-card"><div class="tip-num">01</div><div class="tip-body"><strong>Time Blocking</strong><p>Assign specific time blocks to specific tasks in your calendar. Treat study blocks like class you cannot miss.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">02</div><div class="tip-body"><strong>Eat the Frog First</strong><p>Tackle your hardest, most-dreaded task first thing in the morning when willpower is highest. Everything else feels easier after.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">03</div><div class="tip-body"><strong>The 2-Minute Rule</strong><p>If a task takes less than 2 minutes, do it now. Don't add it to a list. Accumulated small tasks create mental clutter.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">04</div><div class="tip-body"><strong>Weekly Review Every Sunday</strong><p>Spend 20 minutes reviewing the week: what worked, what didn't, what's coming up. This one habit prevents most scheduling disasters.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">05</div><div class="tip-body"><strong>Say No Strategically</strong><p>Every yes to something unimportant is a no to something that matters. Protect your study time like a professional protects their work hours.</p></div></div>
+        <div class="tip-card glass-card"><div class="tip-num">06</div><div class="tip-body"><strong>Batch Similar Tasks</strong><p>Group similar tasks together (all emails at once, all reading at once). Context-switching wastes up to 40% of your productive time.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: ANALYTICS
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-analytics">
+    <div class="section-header">
+      <h2 class="section-title">Weekly Analytics</h2>
+      <p class="section-sub">Your personal wellness snapshot from the past 7 days</p>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="analytics-card glass-card wide">
+        <div class="analytics-title">📈 Mood Trend (Last 7 Days)</div>
+        <div class="mood-bar-chart" id="mood-bar-chart"></div>
+      </div>
+      <div class="analytics-card glass-card">
+        <div class="analytics-title">🎯 Stress Level</div>
+        <div class="analytics-gauge" id="analytics-gauge">
+          <div class="gauge-ring" id="gauge-ring"><div class="gauge-val" id="gauge-val">—</div></div>
+          <div class="gauge-label" id="gauge-label">Complete assessment</div>
+        </div>
+      </div>
+      <div class="analytics-card glass-card">
+        <div class="analytics-title">✅ Tasks Completed</div>
+        <div class="analytics-big" id="analytics-tasks-done">0</div>
+        <div class="analytics-sub" id="analytics-tasks-total">of 0 total tasks</div>
+      </div>
+      <div class="analytics-card glass-card">
+        <div class="analytics-title">🧘 Breathe Sessions</div>
+        <div class="analytics-big" id="analytics-breathe">0</div>
+        <div class="analytics-sub">sessions this week</div>
+      </div>
+      <div class="analytics-card glass-card wide">
+        <div class="analytics-title">💬 AI Insights</div>
+        <div class="insights-list" id="insights-list">
+          <div class="empty-state">Log some data to get personalized insights.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: PEER SUPPORT FORUM
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-forum">
+    <div class="section-header">
+      <h2 class="section-title">Anonymous Peer Support</h2>
+      <p class="section-sub">Share your thoughts. You're not alone. All posts are anonymous.</p>
+    </div>
+
+    <div class="forum-panel">
+      <div class="forum-post-box glass-card">
+        <div class="mood-title">Share Something</div>
+        <div class="forum-tags">
+          <button class="tag-btn active" onclick="selectTag(this)" data-tag="general">General</button>
+          <button class="tag-btn" onclick="selectTag(this)" data-tag="academic">Academic</button>
+          <button class="tag-btn" onclick="selectTag(this)" data-tag="emotional">Emotional</button>
+          <button class="tag-btn" onclick="selectTag(this)" data-tag="motivation">Motivation</button>
+          <button class="tag-btn" onclick="selectTag(this)" data-tag="exam">Exam Stress</button>
+        </div>
+        <textarea id="forum-input" class="forum-textarea" placeholder="What's on your mind? Your post will be anonymous..." rows="4"></textarea>
+        <button class="btn-primary" onclick="postForumMessage()">Post Anonymously</button>
+      </div>
+
+      <div class="forum-feed" id="forum-feed">
+        <div class="empty-state">No posts yet. Be the first to share! 💙</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION: EMERGENCY
+  ══════════════════════════════════════ -->
+  <section class="section" id="section-emergency">
+    <div class="section-header">
+      <h2 class="section-title">Emergency Support</h2>
+      <p class="section-sub">You are not alone. Help is always available.</p>
+    </div>
+
+    <div class="emergency-banner glass-card">
+      <div class="emg-icon">💙</div>
+      <div class="emg-message">
+        <strong>If you're in crisis right now, please reach out.</strong>
+        <p>You don't have to face this alone. Trained professionals are available 24/7 to help you through any situation.</p>
+      </div>
+    </div>
+
+    <div class="helplines-grid">
+      <div class="helpline-card glass-card urgent">
+        <div class="hl-country">🇮🇳 India — National</div>
+        <div class="hl-name">Vandrevala Foundation Helpline</div>
+        <div class="hl-number">1860-2662-345</div>
+        <div class="hl-hours">Available 24/7 | Free | Confidential</div>
+        <a href="tel:18602662345" class="btn-primary small">Call Now</a>
+      </div>
+      <div class="helpline-card glass-card">
+        <div class="hl-country">🇮🇳 India — Mental Health</div>
+        <div class="hl-name">iCall (TISS)</div>
+        <div class="hl-number">9152987821</div>
+        <div class="hl-hours">Mon–Sat 8am–10pm | Counselling available</div>
+        <a href="tel:9152987821" class="btn-primary small">Call Now</a>
+      </div>
+      <div class="helpline-card glass-card">
+        <div class="hl-country">🇮🇳 India — Crisis</div>
+        <div class="hl-name">Snehi Foundation</div>
+        <div class="hl-number">044-24640050</div>
+        <div class="hl-hours">Available Mon–Sat 8am–10pm</div>
+        <a href="tel:04424640050" class="btn-primary small">Call Now</a>
+      </div>
+      <div class="helpline-card glass-card">
+        <div class="hl-country">🌍 International</div>
+        <div class="hl-name">Crisis Text Line</div>
+        <div class="hl-number">Text HOME to 741741</div>
+        <div class="hl-hours">24/7 | Text-based crisis support</div>
+        <a href="sms:741741" class="btn-primary small">Text Now</a>
+      </div>
+    </div>
+
+    <div class="self-help-section">
+      <div class="section-header" style="margin-top:2rem">
+        <h3 style="font-size:1.4rem;font-weight:700">Immediate Self-Help Strategies</h3>
+      </div>
+      <div class="self-help-grid">
+        <div class="sh-card glass-card" onclick="goTo('breathe')">
+          <div class="sh-icon">🌬️</div>
+          <div class="sh-title">Start Breathing Exercise</div>
+          <div class="sh-desc">Box breathing can reduce acute anxiety within 2 minutes</div>
+        </div>
+        <div class="sh-card glass-card" onclick="goTo('breathe')">
+          <div class="sh-icon">🧘</div>
+          <div class="sh-title">Emergency Meditation</div>
+          <div class="sh-desc">3-minute stress burst meditation for immediate relief</div>
+        </div>
+        <div class="sh-card glass-card" onclick="document.getElementById('chatbot-fab').click()">
+          <div class="sh-icon">💬</div>
+          <div class="sh-title">Talk to AI Mentor</div>
+          <div class="sh-desc">Get immediate, guided support from our AI counselor</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<!-- ░░ CHATBOT ░░ -->
+<button class="chatbot-fab" id="chatbot-fab" onclick="toggleChat()">
+  <span id="fab-icon">🤖</span>
+  <span class="fab-pulse"></span>
+</button>
+
+<div class="chat-popup" id="chat-popup">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div>
+      <div class="chat-name">Campus Care</div>
+      <div class="chat-status">● Online — Here for you</div>
+    </div>
+    <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg bot">
+      <div class="msg-bubble">Hi! I'm Campus Care 🌿<br/>I'll ask you a few quick questions to give you the best guidance. What's bothering you most right now?<br/><br/><em>Type freely — I'm listening.</em></div>
+    </div>
+  </div>
+  <div class="chat-step-indicator" id="chat-step-indicator">Step 1 of 3</div>
+  <div class="chat-input-row">
+    <textarea id="chat-input" class="chat-textarea" placeholder="Type here..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+    <button class="chat-send" id="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script src="particles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
